@@ -113,15 +113,49 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
 
-    // ---- 扫码页 ----
+    // ---- 会话列表（侧边栏历史）----
+    if (p === '/api/sessions' && req.method === 'GET') {
+      const ids = memory.listSessions();
+      const list = ids.map((id) => {
+        const hist = memory.loadSession(id);
+        const first = hist.find((m) => m.role === 'user');
+        return { id, title: first ? String(first.content).slice(0, 24) : '未命名会话' };
+      });
+      return sendJson(res, 200, { sessions: list });
+    }
+
+    // 读取单个会话的历史消息（用于切换会话时回填界面）
+    const oneSession = p.match(/^\/api\/sessions\/([\w-]+)$/);
+    if (oneSession && req.method === 'GET') {
+      const hist = memory.loadSession(oneSession[1]);
+      return sendJson(res, 200, { messages: hist });
+    }
+
+    // ---- 扫码页（二维码图形 + 文字链接）----
     if (p === '/qr') {
       const ip = publicIpv4();
       const link = `http://${ip}:${cfg.server.port}/`;
-      const html = `<!doctype html><meta charset="utf-8"><title>扫码接入</title>
-<body style="font-family:system-ui;max-width:480px;margin:40px auto;text-align:center">
-<h2>手机接入 Agent</h2><p>在同一 Wi-Fi 下，用手机浏览器打开：</p>
-<p style="font-size:18px"><a href="${link}">${link}</a></p>
-<p>（二维码占位：后续接入 qrcode 库生成）</p></body>`;
+      const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>扫码接入</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;max-width:420px;margin:36px auto;text-align:center;color:#1f2329}
+  h2{font-size:20px}
+  #qr{margin:18px 0}#qr img{width:220px;height:220px;border:1px solid #e5e7eb;border-radius:12px;padding:10px}
+  a{color:#4f6ef7}p{color:#555;font-size:14px;line-height:1.7}
+</style></head><body>
+<h2>手机接入 Agent</h2>
+<div id="qr"></div>
+<p>在同一 Wi-Fi 下扫码直连；或手机浏览器打开：<br><a href="${link}">${link}</a></p>
+<script src="/vendor/qrcode.js"></script>
+<script>
+  var link = ${JSON.stringify(link)};
+  var qr = qrcode(0, 'M');
+  qr.addData(link);
+  qr.make();
+  document.getElementById('qr').innerHTML = qr.createImgTag(6, 4);
+</script>
+</body></html>`;
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(html);
     }
