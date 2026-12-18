@@ -1,0 +1,22 @@
+name: LocalAgentIOS
+options:
+  bundleIdPrefix: com.localagent
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  LocalAgentIOS:
+    type: application
+    platform: iOS
+    sources:
+      - Sources/LocalAgentIOS
+    info:
+      path: Sources/LocalAgentIOS/Info.plist
+      properties:
+        UILaunchScreen: {}
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: "NO"
+        PRODUCT_BUNDLE_IDENTIFIER: com.localagent.ios
