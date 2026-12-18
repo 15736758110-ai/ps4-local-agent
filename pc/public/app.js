@@ -6,6 +6,7 @@ localStorage.setItem('agent_session', sessionId);
 
 const chat = $('chat');
 const emptyState = $('emptyState');
+const sessionList = $('sessionList');
 
 // ---------- 工具与消息渲染 ----------
 function escapeHtml(s) {
@@ -75,6 +76,39 @@ async function refreshStatus() {
   } catch {}
 }
 
+// ---------- 会话列表 ----------
+async function loadSessions() {
+  const r = await fetch('/api/sessions').then((x) => x.json());
+  sessionList.innerHTML = '';
+  (r.sessions || []).forEach((s) => {
+    const btn = document.createElement('button');
+    btn.className = 'btn session-item' + (s.id === sessionId ? ' active' : '');
+    btn.textContent = s.title;
+    btn.onclick = () => switchSession(s.id);
+    sessionList.appendChild(btn);
+  });
+}
+
+async function renderHistory(id) {
+  const r = await fetch('/api/sessions/' + id).then((x) => x.json());
+  chat.innerHTML = '';
+  const msgs = r.messages || [];
+  msgs.forEach((m) => {
+    if (m.role === 'user' || m.role === 'assistant') {
+      if (m.content) addMsg(m.role, m.content);
+    }
+  });
+  if (!msgs.length) chat.appendChild(emptyState);
+}
+
+async function switchSession(id) {
+  sessionId = id;
+  localStorage.setItem('agent_session', id);
+  await renderHistory(id);
+  loadSessions();
+  toggleSidebar(false);
+}
+
 // ---------- 聊天 ----------
 async function send() {
   const input = $('input');
@@ -128,6 +162,7 @@ async function send() {
       chat.scrollTop = chat.scrollHeight;
     }
   }
+  loadSessions();
 }
 
 // ---------- 设置 ----------
@@ -173,6 +208,10 @@ async function openMemory() {
 }
 
 // ---------- 事件绑定 ----------
+function toggleSidebar(open) { document.body.classList.toggle('sidebar-open', open); }
+$('btnMenu').onclick = () => toggleSidebar(!document.body.classList.contains('sidebar-open'));
+$('sidebarMask').onclick = () => toggleSidebar(false);
+
 $('btnSend').onclick = send;
 $('input').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
@@ -182,6 +221,7 @@ $('btnNewChat').onclick = () => {
   localStorage.setItem('agent_session', sessionId);
   chat.innerHTML = '';
   chat.appendChild(emptyState);
+  loadSessions();
 };
 $('btnSettings').onclick = openSettings;
 $('btnCancelSettings').onclick = () => $('settingsModal').classList.remove('show');
@@ -192,4 +232,5 @@ document.querySelectorAll('.modal-mask').forEach((m) => m.addEventListener('clic
 }));
 
 refreshStatus();
+loadSessions();
 setInterval(refreshStatus, 15000);
