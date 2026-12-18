@@ -1,0 +1,26 @@
+name: build-pc
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pc/**'
+      - '.github/workflows/build-pc.yml'
+  workflow_dispatch:
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 打包 PC 端产物
+        run: |
+          mkdir -p dist
+          zip -r dist/local-agent-pc.zip pc -x "pc/data/*" "pc/.git/*"
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-agent-pc
+          path: dist/local-agent-pc.zip
