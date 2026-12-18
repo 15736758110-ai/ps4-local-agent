@@ -1,0 +1,22 @@
+{
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8787
+  },
+  "llm": {
+    "baseUrl": "http://192.168.11.17:8080/v1",
+    "apiKey": "not-needed",
+    "model": "",
+    "temperature": 0.7,
+    "maxTokens": 1024,
+    "enableThinking": false
+  },
+  "tools": {
+    "enabled": ["system_info", "fetch_url", "http_request", "list_files"],
+    "allowShellCommand": false
+  },
+  "memory": {
+    "maxFacts": 200,
+    "recallTopK": 6
+  }
+}

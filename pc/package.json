@@ -1,0 +1,15 @@
+{
+  "name": "local-agent-pc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "本地优先的 PC 端 Agent 骨架：对接 PS4 Garlic LLM / 任意 OpenAI 兼容后端，含长期记忆、网页访问、通用 API 调用与扫码接入",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {}
+}
