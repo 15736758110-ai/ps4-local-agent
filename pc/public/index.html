@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Agent PC</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">🧄 Local Agent</div>
+    <button class="btn new-chat" id="btnNewChat">＋ 新会话</button>
+    <nav class="session-list" id="sessionList"></nav>
+    <div class="side-bottom">
+      <button class="btn" id="btnMemory">🧠 长期记忆</button>
+      <button class="btn" id="btnSettings">⚙️ 设置</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="status">
+        <span class="dot" id="connDot"></span>
+        <span id="connText">未连接</span>
+        <span class="sep">·</span>
+        <span id="modelText">模型未设置</span>
+      </div>
+      <div class="top-actions">
+        <a class="btn" href="/qr" target="_blank">📱 扫码接入</a>
+      </div>
+    </header>
+
+    <section class="chat" id="chat">
+      <div class="empty" id="emptyState">
+        <h2>本地优先的 Agent</h2>
+        <p>大脑在 PS4 Garlic，本机负责执行工具、记忆与界面。先在设置里确认后端地址。</p>
+      </div>
+    </section>
+
+    <footer class="composer">
+      <div class="input-row">
+        <textarea id="input" rows="1" placeholder="输入消息，Enter 发送，Shift+Enter 换行"></textarea>
+        <button class="btn send" id="btnSend">发送</button>
+      </div>
+      <div class="hint">本机工具：系统信息 · 网页抓取 · 通用 HTTP 调用 · 目录列举</div>
+    </footer>
+  </main>
+
+  <!-- 设置弹窗 -->
+  <div class="modal-mask" id="settingsModal">
+    <div class="modal">
+      <h3>设置</h3>
+      <label>后端地址（OpenAI 兼容，PS4 Garlic）
+        <input id="cfgBaseUrl" placeholder="http://192.168.11.17:8080/v1">
+      </label>
+      <label>API Key（无密钥可填任意）
+        <input id="cfgApiKey" placeholder="not-needed">
+      </label>
+      <label>模型名（留空用主机当前加载）
+        <input id="cfgModel" placeholder="9b / 27b，可留空">
+      </label>
+      <label>温度
+        <input id="cfgTemp" type="number" step="0.1" min="0" max="2">
+      </label>
+      <div class="row">
+        <button class="btn" id="btnCancelSettings">取消</button>
+        <button class="btn primary" id="btnSaveSettings">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 记忆弹窗 -->
+  <div class="modal-mask" id="memoryModal">
+    <div class="modal">
+      <h3>长期记忆</h3>
+      <div id="memoryList" class="memory-list"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
