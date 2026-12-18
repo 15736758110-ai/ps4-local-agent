@@ -14,6 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: 拉取二维码库（浏览器版 qrcode.js，MIT）
+        run: |
+          mkdir -p pc/public/vendor
+          npm pack qrcode-generator@1.4.4
+          tar -xzf qrcode-generator-1.4.4.tgz
+          cp package/qrcode.js pc/public/vendor/qrcode.js
+          rm -rf package qrcode-generator-1.4.4.tgz
+
       - name: 打包 PC 端产物
         run: |
           mkdir -p dist
