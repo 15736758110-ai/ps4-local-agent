@@ -7,8 +7,8 @@
 ```
 ps4-local-agent/
 ├── pc/        # Windows 中控执行端（Node 零依赖，先打通）
-├── ios/       # iPhone 执行端（待开工，WKWebView 套壳）
-├── android/   # 安卓执行端（待开工，原生 WebView 套壳）
+├── ios/       # iPhone 执行端（WKWebView 套壳，XcodeGen 工程）
+├── android/   # 安卓执行端（原生 WebView 套壳，Gradle 工程）
 └── .github/workflows/   # GitHub Actions 免费云端构建产物
 ```
 
@@ -17,8 +17,20 @@ ps4-local-agent/
 | 端 | 状态 | 说明 |
 |---|---|---|
 | PC（Windows） | 已连通实测 | 对话流式、工具调用闭环、长期记忆、网页抓取、通用 HTTP 调用、扫码接入页；详见 `pc/README.md` |
-| iOS | 待开工 | 复用 `pc/public` 网页，WKWebView 套壳 |
-| Android | 待开工 | 复用 `pc/public` 网页，原生 WebView 套壳 |
+| iOS | 骨架 + 编译流程就位 | 复用 `pc/public` 网页，WKWebView 套壳；Actions 出未签名 IPA |
+| Android | 骨架 + 编译流程就位 | 复用 `pc/public` 网页，原生 WebView 套壳；Actions 出 debug APK |
+
+## 云端构建（GitHub Actions）
+
+| Workflow | 产物名 | 说明 |
+|---|---|---|
+| `build-pc.yml` | `local-agent-pc`（zip） | 打包 PC 端，排除记忆与日志 |
+| `build-ios.yml` | `local-agent-ios`（IPA） | macOS runner，XcodeGen 生成工程后免签名编译，未签名 |
+| `build-android.yml` | `local-agent-android`（APK） | Ubuntu runner，Gradle 出 debug 包 |
+
+- iOS IPA 为**未签名**：需用本人 Apple ID 侧载（免费 ID 7 天重签），不能直接安装。
+- 安卓 APK 为 **debug** 包，可直接安装到测试机。
+- 三端均通过 PC 中控托管的网页接入，手机不直连 PS4 推理。
 
 ## 后端协议（三端共用）
 
