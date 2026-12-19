@@ -21,7 +21,7 @@ jobs:
           java-version: '17'
 
       - name: 安装 Android SDK 命令行工具
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: 安装 SDK 平台 34 与构建工具
         run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
